@@ -8,6 +8,7 @@ import { createClock, formatClock } from "../src/features/practice/clock.ts";
 import { GuidedInputController } from "../src/features/practice/guided.ts";
 import { createCaret } from "../src/components/caret.ts";
 import type { WordBox } from "../src/components/passage.ts";
+import { buildSessionResult } from "../src/features/practice/result.ts";
 
 test("passageText builds word pools and topic labels", () => {
   const custom = buildWords({
@@ -166,4 +167,31 @@ test("createCaret positions caret and tracks wrapping", () => {
   field.style.left = "keep";
   expandedCaret.position(box, 1, caretEl);
   assert.equal(field.style.left, "keep");
+});
+
+test("result builds Session with mistakes and skips in-progress guided word", () => {
+  const session = buildSessionResult({
+    finalStats: {
+      netWpm: 12,
+      rawWpm: 14,
+      accuracy: "90%",
+      errors: 1,
+      consistency: "80%",
+      seconds: 30,
+      wordsCompleted: 1,
+    },
+    words: ["जल", "कि"],
+    done: [{ v: "जक", good: 1, bad: 1, end: 3 }],
+    current: "ि",
+    guided: true,
+    last: false,
+    day: 1,
+    label: "Day 1 · Easy · Passages · English keys",
+    series: [{ seconds: 1, netWpm: 12, rawWpm: 14 }],
+    hasInProgressGuided: (i) => i === 1,
+    date: "7/12/2026",
+  });
+  assert.equal(session.version, 2);
+  assert.equal(session.mistakes.length, 1);
+  assert.deepEqual(session.mistakes[0], ["जल", "ty", "जक"]);
 });

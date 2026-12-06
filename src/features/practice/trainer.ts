@@ -1,9 +1,8 @@
 import { keyboard } from "../../components/keyboard.ts";
 import { lessonPlan } from "../lessons/plan.ts";
-import { VERSION, type Session } from "../../lib/storage/schema.ts";
-import { score, clean } from "../typing-engine/scoring.ts";
+import { clean } from "../typing-engine/scoring.ts";
 import { SessionEngine } from "../typing-engine/session.ts";
-import { map, enc } from "../typing-engine/gail.ts";
+import { map } from "../typing-engine/gail.ts";
 import {
   LEVELS,
   MATERIALS,
@@ -15,6 +14,7 @@ import { createClock, formatClock } from "./clock.ts";
 import { IDLE_TIMEOUT_MS, TICK_INTERVAL_MS } from "./constants.ts";
 import { GuidedInputController } from "./guided.ts";
 import { createRenderer, setBodyClass } from "./renderer.ts";
+import { buildSessionResult } from "./result.ts";
 import { bindPracticeInput } from "./input.ts";
 import type { TestMode, TrainerOptions } from "./types.ts";
 
@@ -175,31 +175,16 @@ export function mountTrainer(options: TrainerOptions) {
     setBodyClass("typing", false);
     field.readOnly = true;
 
-    const mistakes: [string, string, string][] = [];
-    for (let i = 0; i <= run.done.length; i++) {
-      const typed = run.done[i]?.v ?? current;
-      const inProgressGuided =
-        i === run.done.length && !last && progress(i, current);
-      if (
-        !inProgressGuided &&
-        score(words[i], typed, i < run.done.length || last).bad
-      ) {
-        mistakes.push([
-          words[i],
-          guided ? enc(words[i]) : words[i],
-          typed || "∅",
-        ]);
-      }
-    }
-
     const finalStats = stats(last);
     clock.sample(finalStats, true);
-    const session: Session = {
-      version: VERSION,
-      ...finalStats,
-      date: new Date().toLocaleDateString(),
+    const session = buildSessionResult({
+      finalStats,
+      words,
+      done: run.done,
+      current,
+      guided,
+      last,
       day,
-      mistakes,
       label: formatTopicLabel({
         day,
         mode,
@@ -207,9 +192,9 @@ export function mountTrainer(options: TrainerOptions) {
         level: practiceSettings.level,
         guided,
       }),
-      guide: guided,
       series: clock.samples.slice(),
-    };
+      hasInProgressGuided: (i) => Boolean(progress(i, current)),
+    });
     publishStats(finalStats, clock.secondsLeft());
     callbacks.finish(session);
   }
