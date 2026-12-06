@@ -38,12 +38,17 @@ export function plot(
           raw: p.rawWpm,
         }));
   const styles = getComputedStyle(document.documentElement);
-  const token = (name: string, fallback: string) =>
-    styles.getPropertyValue(name).trim() || fallback;
-  const ink = token("--color-text", "#d1d0c5");
-  const grid = token("--color-chart-grid", "#404346");
-  const accent = token("--color-accent", "#e2b714");
-  const rawColor = token("--color-chart-raw", "#91b9cd");
+  const token = (name: string) => {
+    const value = styles.getPropertyValue(name).trim();
+    if (!value && import.meta.env.DEV) {
+      console.warn(`Missing CSS custom property: ${name}`);
+    }
+    return value || undefined;
+  };
+  const ink = token("--color-text");
+  const grid = token("--color-chart-grid");
+  const accent = token("--color-accent");
+  const rawColor = token("--color-chart-raw");
   return new Chart(canvas, {
     type: "line",
     data: {
@@ -53,7 +58,7 @@ export function plot(
           label: "Net WPM",
           data: points.map((p) => p.w),
           borderColor: accent,
-          backgroundColor: accent + "12",
+          backgroundColor: accent ? accent + "12" : undefined,
           fill: false,
         },
         {

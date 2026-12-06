@@ -1,5 +1,5 @@
 # Akshar
-Use Node 24 and npm. Run `npm ci`, then `npm run build` to lint, type-check, test and build. Serve dist over HTTPS or localhost. Run `npm run dev` for the SolidJS and Vite development server. Solid components own the interface and reactive metrics. The JavaScript input engine handles composition and caret geometry, with TypeScript scoring, persistence and charts. History stays in IndexedDB on the same browser origin. Legacy localStorage records are retained. Download JSON from Progress for a personal copy.
+Use Node 24 and npm. Run `npm ci`, then `npm run build` to lint, type-check, test and build. Serve dist over HTTPS or localhost. Run `npm run dev` for the SolidJS and Vite development server. Solid components own the interface and reactive metrics. The TypeScript input engine handles composition and caret geometry, with TypeScript scoring, persistence and charts. History stays in IndexedDB on the same browser origin. Legacy localStorage records are retained. Download JSON from Progress for a personal copy.
 
 ## Optional Firebase sync
 
@@ -8,14 +8,14 @@ Use a dedicated Firebase project with Firestore, Email/Password authentication a
 ## Code layout
 
 - `src/features/typing-engine` contains the DOM-independent session, Unicode input and scoring functions. Run `npm run coverage` for their test report.
-- `src/features/practice` connects physical input and the clock to the engine. Only the affected words are repainted. The clock uses monotonic timestamps, with a 250 ms display refresh and a final sample at completion.
+- `src/features/practice` connects physical input and the clock to the engine (`trainer.ts` coordinates `clock.ts`, `guided.ts`, `input.ts`, `passageText.ts`, `renderer.ts`, `constants.ts` and `types.ts`). Only the affected words are repainted. The clock uses monotonic timestamps, with a 250 ms display refresh and a final sample at completion.
 - `src/features/results`, `lessons` and `settings` contain the corresponding views. Chart.js and Firebase load on demand.
-- `src/components` contains shared controls, keyboard and passage rendering. Tailwind handles styling, with plain CSS for fonts, caret animation and interaction states.
-- `src/lib/storage` validates and migrates sessions and preferences. Unversioned sessions upgrade to version 1. Invalid and unknown future records remain untouched.
-- `src/lib/firebase` handles optional sync. Solid history signals live in `src/stores`. Page composition lives in `src/pages`.
+- `src/components` contains shared controls, keyboard, caret and passage rendering. Styling uses the SCSS + Tailwind hybrid described under [Styling](#styling).
+- `src/lib/storage` validates and migrates sessions and preferences. Unversioned and version 1 sessions upgrade to version 2. Invalid and unknown future records remain untouched.
+- `src/lib/firebase` handles optional sync. Solid history and practice settings stores live in `src/stores` (`history.ts`, `practiceSettings.ts`). Page composition lives in `src/pages`.
+- `tests/` holds Node unit tests (`npm test`), `e2e/` holds Playwright browser tests (`npm run test:e2e`), and `.github/workflows/ci.yml` runs both in CI.
 
-The coverage report is for the pure engine, not browser integration. The build also runs the Solid ESLint rules, Oxlint and TypeScript checks.
-
+The coverage report is for the pure engine, not browser integration. The build also runs Prettier, Stylelint, Solid ESLint rules, Oxlint and TypeScript checks.
 
 ## Styling
 
