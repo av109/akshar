@@ -35,8 +35,13 @@ write(
     .join("\n\n"),
 );
 const files = [
+  ".gitattributes",
+  ".prettierrc",
+  ".stylelintrc.json",
   "index.html",
   "vite.config.ts",
+  "tailwind.config.ts",
+  "playwright.config.ts",
   "package.json",
   "package-lock.json",
   "tsconfig.json",
@@ -45,10 +50,10 @@ const files = [
   "README.md",
   "NOTICE.txt",
   "LICENSE.txt",
-  ...["src", "tests", "public"].flatMap((dir) =>
+  ...["src", "tests", "public", "e2e", ".github"].flatMap((dir) =>
     fs
       .readdirSync(dir, { recursive: true })
-      .map((f) => dir + "/" + f)
+      .map((f) => dir + "/" + String(f).replaceAll("\\", "/"))
       .filter((f) => fs.statSync(f).isFile()),
   ),
 ];

@@ -1,4 +1,4 @@
-export function bindPracticeInput(options: {
+export type PracticeInputOptions = {
   paper: HTMLElement;
   field: HTMLTextAreaElement;
   dialog: HTMLDialogElement;
@@ -16,50 +16,34 @@ export function bindPracticeInput(options: {
   onCapsLock: (active: boolean) => void;
   onRestart: () => void;
   onMessage: (message: string) => void;
-}): void {
-  const {
-    paper,
-    field,
-    dialog,
-    signal,
-    isGuided,
-    isEnded,
-    isComposing,
-    setComposing,
-    onSchedule,
-    onBegin,
-    onSync,
-    onComposingInput,
-    onGuidedKey,
-    onShift,
-    onCapsLock,
-    onRestart,
-    onMessage,
-  } = options;
+};
 
-  document.fonts.addEventListener("loadingdone", onSchedule, { signal });
-  window.addEventListener("resize", onSchedule, { signal });
+export function bindPracticeInput(opts: PracticeInputOptions): void {
+  const { paper, field, dialog, signal } = opts;
+
+  document.fonts.addEventListener("loadingdone", opts.onSchedule, { signal });
+  window.addEventListener("resize", opts.onSchedule, { signal });
   void document.fonts.ready.then(() => {
-    if (!signal.aborted) onSchedule();
+    if (!signal.aborted) opts.onSchedule();
   });
 
   paper.addEventListener("click", () => field.focus({ preventScroll: true }), {
     signal,
   });
-  field.addEventListener("focus", onSchedule, { signal });
+  field.addEventListener("focus", opts.onSchedule, { signal });
   field.addEventListener(
     "compositionstart",
     () => {
-      setComposing(true);
-      onBegin();
+      opts.setComposing(true);
+      opts.onBegin();
     },
     { signal },
   );
   field.addEventListener(
     "compositionend",
     () => {
-      setComposing(false);
-      onSync();
+      opts.setComposing(false);
+      opts.onSync();
     },
     { signal },
   );
@@ -67,19 +51,20 @@ export function bindPracticeInput(options: {
     "input",
     (e) => {
       const eventComposing = e instanceof InputEvent && e.isComposing;
-      if (!eventComposing && !isComposing()) onSync();
-      else onComposingInput();
+      if (!eventComposing && !opts.isComposing()) opts.onSync();
+      else opts.onComposingInput();
     },
     { signal },
   );
   field.addEventListener(
     "beforeinput",
     (e) => {
-      if (!isGuided() || e.isComposing) return;
+      if (!opts.isGuided() || e.isComposing) return;
       e.preventDefault();
-      if (e.inputType === "deleteContentBackward") onGuidedKey("Backspace");
+      if (e.inputType === "deleteContentBackward")
+        opts.onGuidedKey("Backspace");
       else if (e.inputType === "insertText" && e.data) {
-        for (const ch of e.data) onGuidedKey(ch);
+        for (const ch of e.data) opts.onGuidedKey(ch);
       }
     },
     { signal },
@@ -88,7 +73,7 @@ export function bindPracticeInput(options: {
     "paste",
     (e) => {
       e.preventDefault();
-      onMessage("Use Custom to paste a passage.");
+      opts.onMessage("Use Custom to paste a passage.");
     },
     { signal },
   );
@@ -99,7 +84,7 @@ export function bindPracticeInput(options: {
     (e) => {
       if (
         dialog.open ||
-        isEnded() ||
+        opts.isEnded() ||
         e.ctrlKey ||
         e.metaKey ||
         e.altKey ||
@@ -119,19 +104,16 @@ export function bindPracticeInput(options: {
   document.addEventListener(
     "keydown",
     (e) => {
-      if (dialog.open || isComposing() || e.isComposing) return;
-      if (isGuided()) onCapsLock(e.getModifierState("CapsLock"));
-      if (e.key === "Shift" && !e.repeat && !isGuided()) {
-        onShift(true);
+      if (dialog.open || opts.isComposing() || e.isComposing) return;
+      if (opts.isGuided()) opts.onCapsLock(e.getModifierState("CapsLock"));
+      if (e.key === "Shift" && !e.repeat && !opts.isGuided()) {
+        opts.onShift(true);
         return;
       }
-      if (e.key === "Escape") {
-        onRestart();
-        return;
-      }
+      if (e.key === "Escape") return opts.onRestart();
       if (
-        isGuided() &&
-        !isEnded() &&
+        opts.isGuided() &&
+        !opts.isEnded() &&
         !e.ctrlKey &&
         !e.metaKey &&
         !e.altKey &&
@@ -139,11 +121,11 @@ export function bindPracticeInput(options: {
       ) {
         if (e.key === "Backspace" || e.key === "Enter" || e.key.length === 1) {
           e.preventDefault();
-          onGuidedKey(e.key === "Enter" ? " " : e.key);
+          opts.onGuidedKey(e.key === "Enter" ? " " : e.key);
           return;
         }
       }
-      if (e.target === field && !isEnded()) {
+      if (e.target === field && !opts.isEnded()) {
         if (e.key === "Enter") {
           e.preventDefault();
           field.setRangeText(
@@ -152,14 +134,14 @@ export function bindPracticeInput(options: {
             field.selectionEnd ?? 0,
             "end",
           );
-          onSync();
+          opts.onSync();
         } else if (
           e.key.length === 1 &&
           !e.ctrlKey &&
           !e.altKey &&
           !e.metaKey
         ) {
-          onBegin();
+          opts.onBegin();
         }
       }
     },
@@ -169,15 +151,15 @@ export function bindPracticeInput(options: {
   document.addEventListener(
     "keyup",
     (e) => {
-      if (isGuided()) onCapsLock(e.getModifierState("CapsLock"));
-      if (e.key === "Shift" && !isGuided()) onShift(false);
+      if (opts.isGuided()) opts.onCapsLock(e.getModifierState("CapsLock"));
+      if (e.key === "Shift" && !opts.isGuided()) opts.onShift(false);
     },
     { signal },
   );
   window.addEventListener(
     "blur",
     () => {
-      if (!isGuided()) onShift(false);
+      if (!opts.isGuided()) opts.onShift(false);
     },
     { signal },
   );

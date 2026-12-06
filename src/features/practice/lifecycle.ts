@@ -5,32 +5,14 @@ import { buildWords } from "./passageText.ts";
 import { buildSessionResult } from "./result.ts";
 import type { Level, Material } from "../../stores/practiceSettings.ts";
 import type { Session } from "../../lib/storage/schema.ts";
-import type { Config, TestMode } from "./types.ts";
+import type { Config, PracticeState } from "./types.ts";
 
-export type PracticeState = {
-  mode: TestMode;
-  seconds: number;
-  limit: number;
-  customText: string;
-  words: string[];
-  day: number;
-  ended: boolean;
-  run: SessionEngine;
-  current: string;
-  oldValue: string;
-  composing: boolean;
-  round: number;
-  guided: boolean;
-};
+export type { PracticeState } from "./types.ts";
 
 export function createPracticeLifecycle(options: {
   state: PracticeState;
   clock: ReturnType<typeof createClock>;
-  getSettings: () => {
-    material: Material;
-    level: Level;
-    guided: boolean;
-  };
+  getSettings: () => { material: Material; level: Level; guided: boolean };
   onForceDrillsMaterial: () => void;
   onResetGuided: () => void;
   onFieldReset: (guided: boolean) => void;
@@ -55,7 +37,6 @@ export function createPracticeLifecycle(options: {
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let idle: ReturnType<typeof setTimeout> | undefined;
-
   const isFiniteMode = () => state.mode !== 0;
 
   function begin() {

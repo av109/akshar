@@ -1,6 +1,23 @@
 import type { Session } from "../../lib/storage/schema.ts";
+import type { SessionEngine } from "../typing-engine/session.ts";
 
 export type TestMode = 0 | 1 | 2;
+
+export type PracticeState = {
+  mode: TestMode;
+  seconds: number;
+  limit: number;
+  customText: string;
+  words: string[];
+  day: number;
+  ended: boolean;
+  run: SessionEngine;
+  current: string;
+  oldValue: string;
+  composing: boolean;
+  round: number;
+  guided: boolean;
+};
 
 export type Stats = {
   clock: string;

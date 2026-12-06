@@ -11,12 +11,13 @@ import {
 } from "../../stores/practiceSettings.ts";
 import { formatTopicLabel } from "./passageText.ts";
 import { createClock } from "./clock.ts";
-import { formatStatsSnapshot } from "./stats.ts";
 import { GuidedInputController } from "./guided.ts";
 import { createRenderer, setBodyClass } from "./renderer.ts";
 import { bindPracticeInput } from "./input.ts";
-import { createPracticeLifecycle, type PracticeState } from "./lifecycle.ts";
-import type { TestMode, TrainerOptions } from "./types.ts";
+import { createPracticeLifecycle } from "./lifecycle.ts";
+import { createEditSync } from "./editSync.ts";
+import { formatStatsSnapshot } from "./stats.ts";
+import type { PracticeState, TestMode, TrainerOptions } from "./types.ts";
 
 export type { Config, HintState, Stats, TestMode } from "./types.ts";
 
@@ -43,20 +44,17 @@ export function mountTrainer(options: TrainerOptions) {
     guided: false,
   };
 
-  const progress = (index: number, value: string) =>
-    guidedInput.progressFor(index, state.words[index], value, state.guided);
-
   const keys = keyboard(els.kb, (k) => {
     if (state.ended) return;
     field.focus();
-    if (state.guided) return handleGuidedKey(k);
+    if (state.guided) return editSync.handleGuidedKey(k);
     field.setRangeText(
       map[k],
       field.selectionStart ?? 0,
       field.selectionEnd ?? 0,
       "end",
     );
-    sync();
+    editSync.sync();
   });
 
   const renderer = createRenderer({
@@ -73,7 +71,7 @@ export function mountTrainer(options: TrainerOptions) {
       guided: state.guided,
       composing: state.composing,
       typedKeysForCurrent: guidedInput.keysFor(state.run.done.length),
-      progress: progress(state.run.done.length, state.current),
+      progress: editSync.progress(state.run.done.length, state.current),
     }),
   });
 
@@ -101,7 +99,7 @@ export function mountTrainer(options: TrainerOptions) {
       renderer.resetPassage(words);
     },
     onPaintInitial: () => {
-      renderer.paint(0, "", false, progress(0, ""));
+      renderer.paint(0, "", false, editSync.progress(0, ""));
       renderer.position();
       field.focus({ preventScroll: true });
     },
@@ -125,7 +123,7 @@ export function mountTrainer(options: TrainerOptions) {
       state.run.stats(
         clock.elapsed(),
         last,
-        progress(state.run.done.length, state.current)?.complete,
+        editSync.progress(state.run.done.length, state.current)?.complete,
       ),
     getTopicLabel: () =>
       formatTopicLabel({
@@ -135,7 +133,7 @@ export function mountTrainer(options: TrainerOptions) {
         level: practiceSettings.level,
         guided: state.guided,
       }),
-    hasInProgressGuided: (i) => Boolean(progress(i, state.current)),
+    hasInProgressGuided: (i) => Boolean(editSync.progress(i, state.current)),
     onFinish: (session) => {
       field.readOnly = true;
       callbacks.finish(session);
@@ -147,57 +145,17 @@ export function mountTrainer(options: TrainerOptions) {
     },
   });
 
-  function handleGuidedKey(pressed: string) {
-    if (!state.guided || state.ended || dialog.open) return;
-    const index = state.run.done.length;
-    const result = guidedInput.applyKey({
-      key: pressed,
-      targetWord: state.words[index],
-      nextTargetWord: state.words[index + 1],
-      doneCount: index,
-      previousWordEnd: state.run.done[index - 1]?.end ?? 0,
-      oldValue: state.oldValue,
-      allowBackspaceAcrossWords: practiceSettings.backAcrossWords,
-    });
-    if (!result) return;
-    field.value = result.nextValue;
-    field.setSelectionRange(field.value.length, field.value.length);
-    field.scrollTop = field.scrollHeight;
-    sync();
-    guidedInput.trim(state.run.done.length);
-  }
-
-  function sync() {
-    if (state.ended || state.composing) return;
-    if (state.mode === 0 && clock.elapsed() >= state.seconds) {
-      return lifecycle.finish(false);
-    }
-    lifecycle.begin();
-    const change = state.run.edit(field.value, clock.elapsed(), {
-      strict: practiceSettings.strict,
-      skip: practiceSettings.allowSkip,
-      back: practiceSettings.backAcrossWords,
-    });
-    callbacks.message(change.message);
-    state.oldValue = state.run.value;
-    if (field.value !== state.oldValue) field.value = state.oldValue;
-    state.current = state.run.current;
-    renderer.ensureWordBuffer(state.words, state.run.done.length);
-    for (let i = change.first; i < state.run.done.length; i++) {
-      renderer.paint(i, state.run.done[i].v, true, null);
-    }
-    for (let i = state.run.done.length + 1; i <= change.previous; i++) {
-      renderer.paint(i, "", false, null);
-    }
-    renderer.paint(
-      state.run.done.length,
-      state.current,
-      false,
-      progress(state.run.done.length, state.current),
-    );
-    renderer.schedule();
-    if (change.finished) lifecycle.finish(true);
-  }
+  const editSync = createEditSync({
+    state,
+    field,
+    dialog,
+    clock,
+    guidedInput,
+    renderer,
+    onBegin: lifecycle.begin,
+    onFinish: lifecycle.finish,
+    onMessage: callbacks.message,
+  });
 
   bindPracticeInput({
     paper,
@@ -212,13 +170,13 @@ export function mountTrainer(options: TrainerOptions) {
     },
     onSchedule: renderer.schedule,
     onBegin: lifecycle.begin,
-    onSync: sync,
+    onSync: editSync.sync,
     onComposingInput: () => {
       state.current = field.value.slice(state.run.offset);
       renderer.paint(state.run.done.length, state.current, false, null);
       renderer.schedule();
     },
-    onGuidedKey: handleGuidedKey,
+    onGuidedKey: editSync.handleGuidedKey,
     onShift: keys.setShifted,
     onCapsLock: (active) => {
       if (active) {
@@ -238,18 +196,16 @@ export function mountTrainer(options: TrainerOptions) {
   return {
     choose(nextMode: TestMode) {
       state.mode = nextMode;
-      if (practiceSettings.material === "mock") {
+      if (practiceSettings.material === "mock")
         updatePracticeSettings({ material: "passages" });
-      }
       lifecycle.reset();
     },
     size(amount: number) {
       if (state.mode) state.limit = amount;
       else {
         state.seconds = amount;
-        if (amount !== 900 && practiceSettings.material === "mock") {
+        if (amount !== 900 && practiceSettings.material === "mock")
           updatePracticeSettings({ material: "passages" });
-        }
       }
       lifecycle.reset();
     },
