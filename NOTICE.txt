@@ -1,0 +1,28 @@
+Akshar Hindi typing trainer
+Modified 6 December 2026. Independent adaptation, not an official Monkeytype release.
+
+Portions from Monkeytype by Miodec and the Monkeytype contributors
+https://github.com/monkeytypegame/monkeytype
+Distributed under GNU GPL version 3. See LICENSE.txt. No warranty.
+
+Adapted from the supplied master snapshot:
+frontend/src/styles/{animations,caret,test}.scss
+frontend/src/ts/components/pages/test/{caret,words-layout}.ts
+frontend/src/ts/constants/themes.ts (Serika Dark)
+frontend/static/languages/hindi.json (Hindi 200 word list)
+
+Changes include a standalone browser implementation, Hindi grapheme tracking,
+Windows IME support, Remington practice, daily lessons and local scoring.
+The original framework and backend are not required.
+
+Source and build instructions are included in akshar-source.zip.
+Font Awesome Free icons by Fonticons, Inc. (CC BY 4.0), displayed as SVG.
+https://fontawesome.com/license/free
+Roboto Mono and Noto Sans Devanagari are distributed under the SIL Open Font License.
+See third-party.txt for bundled dependency notices.
+
+English guided layout reference: SIL Global Remington GAIL keyboard
+https://keyman.com/keyboards/remington_gail
+The browser converter implements common typing sequences independently.
+Additional bundled Google Fonts: Hind, Mukta, Tiro Devanagari Hindi, Kalam,
+Baloo 2 and Rozha One. See third-party.txt for font licences.

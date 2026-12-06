@@ -1,0 +1,159 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  buildWords,
+  formatTopicLabel,
+} from "../src/features/practice/passageText.ts";
+import { createClock, formatClock } from "../src/features/practice/clock.ts";
+import { GuidedInputController } from "../src/features/practice/guided.ts";
+import { createCaret } from "../src/components/caret.ts";
+import type { WordBox } from "../src/components/passage.ts";
+
+test("passageText builds word pools and topic labels", () => {
+  const custom = buildWords({
+    mode: 2,
+    material: "passages",
+    level: "easy",
+    limit: 10,
+    custom: "जल घर दिन",
+    round: 0,
+    day: 0,
+  });
+  assert.deepEqual(custom, ["जल", "घर", "दिन"]);
+
+  const limited = buildWords({
+    mode: 1,
+    material: "drills",
+    level: "easy",
+    limit: 5,
+    custom: "",
+    pool: ["एक", "दो", "तीन"],
+    round: 0,
+    day: 0,
+  });
+  assert.equal(limited.length, 5);
+
+  assert.equal(
+    formatTopicLabel({
+      day: 3,
+      mode: 0,
+      material: "passages",
+      level: "medium",
+      guided: true,
+    }),
+    "Day 3 · Medium · Passages · English keys",
+  );
+});
+
+test("clock tracks elapsed time, samples, and formatted clock", () => {
+  let now = 1000;
+  const clock = createClock(60, false, () => now);
+  assert.equal(clock.started, false);
+  assert.equal(clock.elapsed(), 0);
+  assert.equal(clock.startIfIdle(), true);
+  assert.equal(clock.startIfIdle(), false);
+  now = 3500;
+  assert.equal(clock.elapsed(), 2.5);
+  clock.sample({ seconds: 2.5, netWpm: 10, rawWpm: 12 });
+  clock.sample({ seconds: 2.8, netWpm: 11, rawWpm: 13 }, true);
+  assert.equal(clock.samples.length, 1);
+  assert.equal(clock.samples[0].netWpm, 11);
+  assert.equal(formatClock(true, 4, 25, 0), "4/25");
+  assert.equal(formatClock(false, 0, 100, 65), "1:05");
+});
+
+test("GuidedInputController decodes keys, tracks progress, and handles backspace", () => {
+  const guided = new GuidedInputController();
+  const first = guided.applyKey({
+    key: "f",
+    targetWord: "कि",
+    nextTargetWord: "जल",
+    doneCount: 0,
+    previousWordEnd: 0,
+    oldValue: "",
+    allowBackspaceAcrossWords: true,
+  });
+  assert.equal(first?.nextValue, "ि");
+  assert.equal(guided.progressFor(0, "कि", "ि", true)?.complete, 0);
+
+  const back = guided.applyKey({
+    key: "Backspace",
+    targetWord: "कि",
+    nextTargetWord: "जल",
+    doneCount: 0,
+    previousWordEnd: 0,
+    oldValue: "ि",
+    allowBackspaceAcrossWords: true,
+  });
+  assert.equal(back?.nextValue, "");
+
+  const blocked = guided.applyKey({
+    key: "Backspace",
+    targetWord: "जल",
+    nextTargetWord: undefined,
+    doneCount: 1,
+    previousWordEnd: 3,
+    oldValue: "कि ",
+    allowBackspaceAcrossWords: false,
+  });
+  assert.equal(blocked, null);
+});
+
+test("createCaret positions caret and tracks wrapping", () => {
+  const props: Record<string, string> = {};
+  const classes = new Set<string>();
+  const paper = {
+    scrollTop: 0,
+    scrollHeight: 200,
+    clientHeight: 100,
+    clientWidth: 400,
+    offsetTop: 20,
+    dataset: { shape: "line" },
+    getBoundingClientRect: () => ({
+      left: 10,
+      top: 20,
+      right: 410,
+      bottom: 120,
+    }),
+  } as unknown as HTMLElement;
+  const field = { style: { left: "", top: "" } } as unknown as HTMLElement;
+  const caretEl = {
+    offsetHeight: 36,
+    classList: {
+      toggle: (name: string, force?: boolean) =>
+        force ? classes.add(name) : classes.delete(name),
+    },
+    style: {
+      transform: "",
+      setProperty: (k: string, v: string) => {
+        props[k] = v;
+      },
+    },
+  } as unknown as HTMLElement;
+  const partEl = {
+    getBoundingClientRect: () => ({
+      left: 50,
+      top: 30,
+      right: 70,
+      bottom: 60,
+      height: 30,
+    }),
+  } as unknown as HTMLSpanElement;
+  const box = {
+    element: {} as HTMLSpanElement,
+    parts: [{ element: partEl, start: 0, end: 2 }],
+    extra: { textContent: "" } as unknown as HTMLSpanElement,
+  } satisfies WordBox;
+
+  const caret = createCaret(
+    paper,
+    field,
+    () => false,
+    () => false,
+  );
+  caret.position(box, 1, caretEl);
+  assert.equal(caretEl.style.transform, "translate3d(49px,7px,0)");
+  assert.equal(props["--cw"], "11px");
+  assert.equal(classes.has("wrap"), true);
+  assert.equal(field.style.left, "49px");
+});

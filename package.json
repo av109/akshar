@@ -1,0 +1,50 @@
+{
+  "name": "akshar-hindi",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "format": "prettier --write src tests",
+    "lint": "prettier --check src tests && eslint src --max-warnings 0 && oxlint src --deny-warnings && tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.ts",
+    "test:e2e": "playwright test",
+    "build": "npm run lint && npm test && node build.mjs",
+    "dev": "vite",
+    "coverage": "node --experimental-strip-types --experimental-test-coverage --test-coverage-include=\"src/features/typing-engine/*.ts\" --test tests/*.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/hind": "^5.3.1",
+    "@fontsource/kalam": "^5.3.1",
+    "@fontsource/mukta": "^5.3.1",
+    "@fontsource/noto-sans-devanagari": "^5.3.1",
+    "@fontsource/roboto-mono": "^5.3.0",
+    "@fontsource/rozha-one": "^5.3.1",
+    "@fontsource/tiro-devanagari-hindi": "^5.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "chart.js": "^4.6.2",
+    "fflate": "^0.8.3",
+    "firebase": "^12.19.0",
+    "idb": "^8.0.4",
+    "solid-js": "^1.9.20",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-solid": "^0.20.1",
+    "fake-indexeddb": "^6.2.9",
+    "oxlint": "^1.96.0",
+    "postcss": "^8.5.34",
+    "prettier": "^3.10.2",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^7.3.8",
+    "vite-plugin-solid": "^2.11.17"
+  },
+  "private": true
+}
