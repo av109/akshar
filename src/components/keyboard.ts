@@ -12,7 +12,10 @@ export function keyboard(container: HTMLElement, press: (key: string) => void) {
         caption.textContent = k;
         b.append(caption, k === " " ? "Space" : map[k]);
         if (k === " ") b.style.width = "36%";
-        b.onclick = () => press(k);
+        b.onclick = () => {
+          manual = false;
+          press(k);
+        };
         line.append(b);
         buttons.set(k === " " && layout === up ? "shiftSpace" : k, b);
       }
@@ -21,6 +24,8 @@ export function keyboard(container: HTMLElement, press: (key: string) => void) {
     return layer;
   });
   let shifted = false,
+    manual = false,
+    lastKey: string | undefined,
     active: HTMLButtonElement | undefined;
   function show(s: boolean) {
     shifted = s;
@@ -28,9 +33,14 @@ export function keyboard(container: HTMLElement, press: (key: string) => void) {
   }
   show(false);
   return {
-    toggle: () => show(!shifted),
+    toggle: () => {
+      manual = true;
+      show(!shifted);
+    },
     highlight(k: string) {
-      if (upper(k) !== shifted) show(!shifted);
+      if (lastKey !== undefined && k !== lastKey) manual = false;
+      lastKey = k;
+      if (!manual && upper(k) !== shifted) show(!shifted);
       const next = buttons.get(k === " " && shifted ? "shiftSpace" : k);
       if (next === active) return;
       active?.classList.remove("lit");
