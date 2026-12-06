@@ -1,3 +1,4 @@
+import { layoutName } from "../stores/practiceSettings";
 import type { HintState } from "../features/practice/types";
 
 export function ActionBar(props: {
@@ -29,7 +30,7 @@ export function ActionBar(props: {
         </button>
       </footer>
       <footer class="action-bar">
-        ⌨　Remington GAIL　
+        ⌨　{layoutName()}　
         <button class="btn" onClick={() => props.onToggleShift()}>
           ⇧ Shift
         </button>

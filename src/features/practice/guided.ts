@@ -1,6 +1,6 @@
-import { decode, partialProgress } from "../typing-engine/gail.ts";
+import { layout } from "../typing-engine/layout.ts";
 
-type PartialResult = ReturnType<typeof partialProgress>;
+type PartialResult = ReturnType<typeof layout.partialProgress>;
 
 export class GuidedInputController {
   private typedKeys: string[] = [""];
@@ -42,7 +42,7 @@ export class GuidedInputController {
     ) {
       return this.cache.result;
     }
-    const result = partialProgress(targetWord, raw, current);
+    const result = layout.partialProgress(targetWord, raw, current);
     this.cache = { raw, target: targetWord, current, result };
     return result;
   }
@@ -90,7 +90,8 @@ export class GuidedInputController {
     const nextValue =
       key === " "
         ? oldValue + " "
-        : prefix + decode(this.typedKeys[index] || "", activeTarget ?? "");
+        : prefix +
+          layout.decode(this.typedKeys[index] || "", activeTarget ?? "");
 
     return { nextValue };
   }

@@ -2,8 +2,10 @@ import { keyboard } from "../../components/keyboard.ts";
 import { lessonPlan } from "../lessons/plan.ts";
 import { SessionEngine } from "../typing-engine/session.ts";
 import { clean } from "../typing-engine/scoring.ts";
-import { map } from "../typing-engine/gail.ts";
+import { layout, selectLayout } from "../typing-engine/layout.ts";
 import {
+  isInScript,
+  layoutName,
   LEVELS,
   MATERIALS,
   practiceSettings,
@@ -49,7 +51,7 @@ export function mountTrainer(options: TrainerOptions) {
     field.focus();
     if (state.guided) return editSync.handleGuidedKey(k);
     field.setRangeText(
-      map[k],
+      layout.map[k],
       field.selectionStart ?? 0,
       field.selectionEnd ?? 0,
       "end",
@@ -81,15 +83,16 @@ export function mountTrainer(options: TrainerOptions) {
     getSettings: () => ({
       material: practiceSettings.material,
       level: practiceSettings.level,
-      guided: practiceSettings.inputMode === "guided",
+      guided: practiceSettings.inputMode.endsWith("guided"),
     }),
     onForceDrillsMaterial: () => updatePracticeSettings({ material: "drills" }),
     onResetGuided: () => guidedInput.reset(),
     onFieldReset: (guided) => {
+      selectLayout(isInScript());
       field.dataset.guided = String(guided);
       field.setAttribute(
         "aria-label",
-        guided ? "English Remington keys to Hindi" : "Hindi typing area",
+        guided ? `English ${layoutName()} keys to Hindi` : "Hindi typing area",
       );
       field.value = "";
       field.readOnly = false;

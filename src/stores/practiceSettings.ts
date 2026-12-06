@@ -3,7 +3,16 @@ import { prefs, remember, type Preferences } from "../lib/storage/preferences";
 
 export type Material = "passages" | "drills" | "mock" | "hindi200";
 export type Level = "easy" | "medium" | "hard" | "expert";
-export type InputMode = "windows" | "guided";
+const modes = {
+  "0": "windows",
+  "1": "guided",
+  "2": "inscript",
+  "3": "inscript-guided",
+} as const;
+export type InputMode = (typeof modes)[keyof typeof modes];
+export const isInScript = () =>
+  practiceSettings.inputMode.startsWith("inscript");
+export const layoutName = () => (isInScript() ? "InScript" : "Remington GAIL");
 export type CaretShape = "line" | "underline" | "outline" | "block";
 export type MotionMs = "100" | "85" | "150" | "0";
 
@@ -33,7 +42,7 @@ export const [practiceSettings, setPracticeSettings] =
   createStore<PracticeSettingsState>({
     material: prefs.material,
     level: prefs.level,
-    inputMode: prefs.mode === "1" ? "guided" : "windows",
+    inputMode: modes[prefs.mode],
     strict: prefs.strict,
     allowSkip: prefs.allowSkip,
     backAcrossWords: prefs.backAcrossWords,
@@ -51,7 +60,9 @@ export function updatePracticeSettings(
   if (patch.material !== undefined) prefPatch.material = patch.material;
   if (patch.level !== undefined) prefPatch.level = patch.level;
   if (patch.inputMode !== undefined)
-    prefPatch.mode = patch.inputMode === "guided" ? "1" : "0";
+    prefPatch.mode = (Object.keys(modes) as (keyof typeof modes)[]).find(
+      (k) => modes[k] === patch.inputMode,
+    )!;
   if (patch.strict !== undefined) prefPatch.strict = patch.strict;
   if (patch.allowSkip !== undefined) prefPatch.allowSkip = patch.allowSkip;
   if (patch.backAcrossWords !== undefined)

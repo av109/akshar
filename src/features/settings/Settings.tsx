@@ -1,3 +1,4 @@
+import { layoutName } from "../../stores/practiceSettings";
 import { For, createEffect, createSignal } from "solid-js";
 import {
   practiceSettings,
@@ -38,7 +39,7 @@ export default function Settings(props: {
   return (
     <details class="disclosure" onToggle={() => props.onToggle?.()}>
       <summary class="disclosure-summary">
-        ⌨　Hindi · Remington GAIL　⚙ Settings　⌄
+        ⌨　Hindi · {layoutName()}　⚙ Settings　⌄
       </summary>
       <div id="entry" class="settings-panel">
         Input　
@@ -54,7 +55,9 @@ export default function Settings(props: {
           }}
         >
           <option value="windows">Windows Hindi · Remington GAIL</option>
-          <option value="guided">English keyboard · guided</option>
+          <option value="guided">English guided · Remington GAIL</option>
+          <option value="inscript">Windows Hindi · InScript</option>
+          <option value="inscript-guided">English guided · InScript</option>
         </select>{" "}
         <select
           class="select"

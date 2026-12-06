@@ -5,7 +5,7 @@ import {
   type WordBox,
 } from "../../components/passage.ts";
 import * as motion from "../../components/motion.ts";
-import { key, nextKey } from "../typing-engine/gail.ts";
+import { key, layout } from "../typing-engine/layout.ts";
 import { score, units } from "../typing-engine/scoring.ts";
 import { WORD_BUFFER } from "./constants.ts";
 import type { HintState } from "./types.ts";
@@ -84,7 +84,9 @@ export function createRenderer(options: {
     cursor.position(box, progress?.position ?? units(current).length, caretEl);
 
     const target = words[doneCount];
-    const next = guided ? nextKey(target, current, typedKeysForCurrent) : "";
+    const next = guided
+      ? layout.nextKey(target, current, typedKeysForCurrent)
+      : "";
     if (guided) highlightKey(next);
 
     const currentBad = score(target, current, false).bad > 0;

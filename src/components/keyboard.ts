@@ -1,24 +1,31 @@
-import { rows, up, map, key, upper } from "../features/typing-engine/gail.ts";
+import {
+  rows,
+  up,
+  layout,
+  key,
+  upper,
+} from "../features/typing-engine/layout.ts";
 
 export function keyboard(container: HTMLElement, press: (key: string) => void) {
+  let displayed = layout;
   const buttons = new Map<string, HTMLButtonElement>();
-  const layers = [rows, up].map((layout) => {
+  const layers = [rows, up].map((layerRows) => {
     const layer = document.createElement("div");
-    for (const row of [...layout, " "]) {
+    for (const row of [...layerRows, " "]) {
       const line = document.createElement("div");
       for (const k of row) {
         const b = document.createElement("button"),
           caption = document.createElement("small");
         b.title = key(k);
         caption.textContent = k;
-        b.append(caption, k === " " ? "Space" : map[k]);
+        b.append(caption, k === " " ? "Space" : layout.map[k]);
         if (k === " ") b.style.width = "36%";
         b.onclick = () => {
           manual = false;
           press(k);
         };
         line.append(b);
-        buttons.set(k === " " && layout === up ? "shiftSpace" : k, b);
+        buttons.set(k === " " && layerRows === up ? "shiftSpace" : k, b);
       }
       layer.append(line);
     }
@@ -42,6 +49,12 @@ export function keyboard(container: HTMLElement, press: (key: string) => void) {
       if (next !== shifted) show(next);
     },
     reset() {
+      if (displayed !== layout) {
+        displayed = layout;
+        for (const [k, b] of buttons)
+          if (k !== " " && k !== "shiftSpace")
+            b.lastChild!.textContent = layout.map[k];
+      }
       manual = false;
       lastKey = undefined;
       active?.classList.remove("lit");

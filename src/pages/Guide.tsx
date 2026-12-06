@@ -4,12 +4,13 @@ export default function Guide() {
       <h2>Typing guide</h2>Open Settings to change caret shape, motion and
       scrolling. Choose Hindi 200 for the common-word list.{" "}
       <p>
-        Keep Windows on Remington GAIL for Hindi input. For English guided mode,
-        select English (US) in Windows. The site converts keys to Hindi. Try ty
-        for जल, fd for कि, gSa for हैं and Shift + 1 for ।. Backspace undoes one
-        key. Custom passages support both modes. Space advances. A matching
-        final word ends the test automatically. Press Space to submit an
-        incorrect final word when allowed. Esc restarts.
+        For Windows Hindi, select the matching Hindi layout in Windows. For
+        either guided mode, switch Windows to English (US) and follow the
+        highlighted keys. Remington GAIL uses ty for जल and fd for कि. InScript
+        uses pn for जल and kf for कि. InScript uses Shift + period for । and d
+        for the halant. Backspace undoes one guided key. Space advances. A
+        matching final word ends the test automatically. Press Space to submit
+        an incorrect final word when allowed. Esc restarts.
       </p>
       <p>
         Correct before space requires an exact match. Allow skipping permits

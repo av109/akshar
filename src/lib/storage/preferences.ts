@@ -28,7 +28,7 @@ const choices = {
     "Tiro Devanagari Hindi",
   ],
   size: ["26", "30", "34", "38", "42"],
-  mode: ["0", "1"],
+  mode: ["0", "1", "2", "3"],
   shape: ["line", "underline", "outline", "block"],
   speed: ["0", "85", "100", "150"],
   smooth: [true, false],

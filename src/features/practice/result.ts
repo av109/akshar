@@ -1,6 +1,6 @@
 import { VERSION } from "../../lib/storage/version.ts";
 import type { Session } from "../../lib/storage/schema.ts";
-import { enc } from "../typing-engine/gail.ts";
+import { layout } from "../typing-engine/layout.ts";
 import { score } from "../typing-engine/scoring.ts";
 import type { SessionEngine } from "../typing-engine/session.ts";
 import type { SpeedSample } from "./clock.ts";
@@ -21,7 +21,7 @@ export function collectMistakes(options: {
     if (!inProgress && score(words[i], typed, i < done.length || last).bad) {
       mistakes.push([
         words[i],
-        guided ? enc(words[i]) : words[i],
+        guided ? layout.enc(words[i]) : words[i],
         typed || "∅",
       ]);
     }
