@@ -1,6 +1,6 @@
 import * as z from "zod/mini";
 
-export const VERSION = 2 as const;
+import { VERSION } from "./version.ts";
 
 const number = z.number().check(z.nonnegative());
 const idField = z.optional(z.string().check(z.regex(/^[a-zA-Z0-9-]{1,100}$/)));

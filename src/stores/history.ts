@@ -1,8 +1,11 @@
 import { createSignal } from "solid-js";
-import { validated, migrate, save } from "../lib/storage/index";
-import { session, type Session } from "../lib/storage/schema";
+import type { Session } from "../lib/storage/schema";
+export const [history, setHistory] = createSignal<Session[]>([]);
 export const [notice, warn] = createSignal("");
-function read(key: string) {
+function read(
+  key: string,
+  validated: typeof import("../lib/storage/index").validated,
+) {
   try {
     return validated(JSON.parse(localStorage.getItem(key) ?? "[]"), warn);
   } catch {
@@ -10,48 +13,68 @@ function read(key: string) {
     return [];
   }
 }
-const legacy = [...read("akshar"), ...read("ak.pending")];
-export const [history, setHistory] = createSignal<Session[]>(legacy);
-export const ready = migrate(legacy, warn)
-  .then((saved) => {
-    const ids = new Set(saved.map((x) => x.id));
-    setHistory((current) => [
-      ...current.filter((x) => x.id && !ids.has(x.id)),
-      ...saved,
-    ]);
-    return true;
-  })
-  .catch(() => {
+async function loadHistory() {
+  const storage = await import("../lib/storage/index");
+  const legacy = [
+    ...read("akshar", storage.validated),
+    ...read("ak.pending", storage.validated),
+  ];
+  try {
+    setHistory(await storage.migrate(legacy, warn));
+    return storage;
+  } catch {
+    setHistory(legacy);
     warn("Database unavailable. Using browser storage.");
-    return false;
-  });
+    return null;
+  }
+}
+let pending: ReturnType<typeof loadHistory> | undefined;
+export function ensureHistory() {
+  return (pending ??= loadHistory().catch(() => {
+    pending = undefined;
+    warn("History could not load. Please retry.");
+    return null;
+  }));
+}
 export async function record(input: Session) {
-  const result = session.safeParse({
+  const candidate = {
     ...input,
     id: crypto.randomUUID(),
     created: Date.now(),
-  });
+  };
+  const loading = ensureHistory();
+  const schema = await import("../lib/storage/schema").catch(() => null);
+  if (!schema) {
+    savePending(candidate);
+    return;
+  }
+  const result = schema.session.safeParse(candidate);
   if (!result.success) {
     warn("This result could not be validated. Earlier history is unchanged.");
     return;
   }
   const row = result.data;
+  const storage = await loading;
   setHistory((old) => [row, ...old]);
   try {
-    if ((await ready) && (await save(row))) return;
+    if (storage && (await storage.save(row))) return;
   } catch {
     /* keep the original database intact */
   }
+  savePending(row);
+}
+function savePending(row: Session) {
   try {
     const pending = JSON.parse(localStorage.getItem("ak.pending") ?? "[]");
     if (!Array.isArray(pending)) throw Error();
     localStorage.setItem("ak.pending", JSON.stringify([row, ...pending]));
     warn("Saved locally. Database unavailable.");
   } catch {
-    warn("Session is only in memory. Download history before closing.");
+    warn("Could not save locally. Keep this result open.");
   }
 }
-export function backup() {
+export async function backup() {
+  await ensureHistory();
   const url = URL.createObjectURL(
     new Blob([JSON.stringify(history(), null, 2)], {
       type: "application/json",

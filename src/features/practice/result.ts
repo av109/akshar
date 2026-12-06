@@ -1,4 +1,5 @@
-import { VERSION, type Session } from "../../lib/storage/schema.ts";
+import { VERSION } from "../../lib/storage/version.ts";
+import type { Session } from "../../lib/storage/schema.ts";
 import { enc } from "../typing-engine/gail.ts";
 import { score } from "../typing-engine/scoring.ts";
 import type { SessionEngine } from "../typing-engine/session.ts";

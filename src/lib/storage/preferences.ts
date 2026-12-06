@@ -1,5 +1,3 @@
-import * as z from "zod/mini";
-
 const defaults = {
   version: 1 as const,
   font: "Noto Sans Devanagari" as const,
@@ -16,9 +14,9 @@ const defaults = {
   backAcrossWords: true,
 };
 
-const schema = z.object({
-  version: z.literal(1),
-  font: z.enum([
+const choices = {
+  version: [1],
+  font: [
     "Noto Sans Devanagari",
     "Mangal",
     "Nirmala UI",
@@ -28,27 +26,39 @@ const schema = z.object({
     "Baloo 2",
     "Rozha One",
     "Tiro Devanagari Hindi",
-  ]),
-  size: z.enum(["26", "30", "34", "38", "42"]),
-  mode: z.enum(["0", "1"]),
-  shape: z.enum(["line", "underline", "outline", "block"]),
-  speed: z.enum(["0", "85", "100", "150"]),
-  smooth: z.boolean(),
-  compact: z.boolean(),
-  material: z._default(
-    z.enum(["passages", "drills", "mock", "hindi200"]),
-    defaults.material,
-  ),
-  level: z._default(
-    z.enum(["easy", "medium", "hard", "expert"]),
-    defaults.level,
-  ),
-  strict: z._default(z.boolean(), defaults.strict),
-  allowSkip: z._default(z.boolean(), defaults.allowSkip),
-  backAcrossWords: z._default(z.boolean(), defaults.backAcrossWords),
-});
-
-export type Preferences = z.infer<typeof schema>;
+  ],
+  size: ["26", "30", "34", "38", "42"],
+  mode: ["0", "1"],
+  shape: ["line", "underline", "outline", "block"],
+  speed: ["0", "85", "100", "150"],
+  smooth: [true, false],
+  compact: [true, false],
+  material: ["passages", "drills", "mock", "hindi200"],
+  level: ["easy", "medium", "hard", "expert"],
+  strict: [true, false],
+  allowSkip: [true, false],
+  backAcrossWords: [true, false],
+} as const;
+export type Preferences = {
+  -readonly [K in keyof typeof choices]: (typeof choices)[K][number];
+};
+function validate(input: unknown): Preferences | null {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const values: Record<string, unknown> = {
+    material: defaults.material,
+    level: defaults.level,
+    strict: defaults.strict,
+    allowSkip: defaults.allowSkip,
+    backAcrossWords: defaults.backAcrossWords,
+    ...input,
+  };
+  const clean: Record<string, unknown> = {};
+  for (const [key, allowed] of Object.entries(choices)) {
+    if (!(allowed as readonly unknown[]).includes(values[key])) return null;
+    clean[key] = values[key];
+  }
+  return clean as Preferences;
+}
 
 let writable = true;
 
@@ -69,8 +79,8 @@ export function parsePreferences(
           smooth: legacyStorage?.["ak.smooth"] !== "false",
           compact: legacyStorage?.["ak.compact"] !== "false",
         };
-    const result = schema.safeParse(input);
-    if (result.success) return { data: result.data, valid: true };
+    const result = validate(input);
+    if (result) return { data: result, valid: true };
   } catch {
     /* ignore malformed JSON */
   }
@@ -93,9 +103,9 @@ function load(): Preferences {
 export const prefs = load();
 
 export function remember(change: Partial<Preferences>) {
-  const parsed = schema.safeParse({ ...prefs, ...change });
-  if (!parsed.success) return;
-  Object.assign(prefs, parsed.data);
+  const parsed = validate({ ...prefs, ...change });
+  if (!parsed) return;
+  Object.assign(prefs, parsed);
   try {
     if (writable) localStorage.setItem("ak.preferences", JSON.stringify(prefs));
   } catch {

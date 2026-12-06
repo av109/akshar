@@ -1,5 +1,6 @@
 import { openDB } from "idb";
-import { VERSION, session, validated, type Session } from "./schema.ts";
+import { VERSION } from "./version.ts";
+import { session, validated, type Session } from "./schema.ts";
 export { validated } from "./schema.ts";
 export function database() {
   return openDB("akshar-practice", 1, {

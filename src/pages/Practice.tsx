@@ -13,7 +13,7 @@ import {
 } from "../features/practice/trainer";
 import { practiceSettings } from "../stores/practiceSettings";
 import { setBodyClass } from "../features/practice/renderer";
-import { record, history, notice } from "../stores/history";
+import { ensureHistory, record, history, notice } from "../stores/history";
 import { prefs, remember, type Preferences } from "../lib/storage/preferences";
 import { reveal } from "../components/motion";
 import type { Session } from "../lib/storage/schema";
@@ -46,6 +46,7 @@ export function App() {
   });
 
   function open(p: Panel) {
+    if (p === "progress" || p === "lessons") void ensureHistory();
     setPanel(p);
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;

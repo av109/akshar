@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { validated, migrate, save } from "../src/lib/storage/index.ts";
-import { VERSION } from "../src/lib/storage/schema.ts";
+import { VERSION } from "../src/lib/storage/version.ts";
 import { parsePreferences } from "../src/lib/storage/preferences.ts";
 
 const legacy = {
