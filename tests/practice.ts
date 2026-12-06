@@ -9,6 +9,11 @@ import { GuidedInputController } from "../src/features/practice/guided.ts";
 import { createCaret } from "../src/components/caret.ts";
 import type { WordBox } from "../src/components/passage.ts";
 import { buildSessionResult } from "../src/features/practice/result.ts";
+import {
+  createPracticeLifecycle,
+  type PracticeState,
+} from "../src/features/practice/lifecycle.ts";
+import { SessionEngine } from "../src/features/typing-engine/session.ts";
 
 test("passageText builds word pools and topic labels", () => {
   const custom = buildWords({
@@ -194,4 +199,63 @@ test("result builds Session with mistakes and skips in-progress guided word", ()
   assert.equal(session.version, 2);
   assert.equal(session.mistakes.length, 1);
   assert.deepEqual(session.mistakes[0], ["जल", "ty", "जक"]);
+});
+
+test("lifecycle resets, starts, finishes, and cleans up timers", () => {
+  const state: PracticeState = {
+    mode: 2,
+    seconds: 60,
+    limit: 25,
+    customText: "जल घर",
+    words: [],
+    day: 0,
+    ended: false,
+    run: new SessionEngine([], false),
+    current: "",
+    oldValue: "",
+    composing: false,
+    round: 0,
+    guided: false,
+  };
+  const clock = createClock(60, false);
+  let finishedLabel = "";
+  let disposed = false;
+  const lc = createPracticeLifecycle({
+    state,
+    clock,
+    getSettings: () => ({
+      material: "passages",
+      level: "easy",
+      guided: false,
+    }),
+    onForceDrillsMaterial: () => {},
+    onResetGuided: () => {},
+    onFieldReset: () => {},
+    onResetPassage: () => {},
+    onPaintInitial: () => {},
+    onSetTyping: () => {},
+    onCloseDialog: () => {},
+    onGuidedState: () => {},
+    onMessage: () => {},
+    onConfig: () => {},
+    onPublishStats: () => {},
+    getStats: (last) => state.run.stats(clock.elapsed(), last),
+    getTopicLabel: () => "Custom passage · Windows Hindi",
+    hasInProgressGuided: () => false,
+    onFinish: (s) => {
+      finishedLabel = s.label ?? "";
+    },
+    onDisposeExtra: () => {
+      disposed = true;
+    },
+  });
+  lc.reset();
+  assert.deepEqual(state.words, ["जल", "घर"]);
+  lc.begin();
+  lc.finish(true);
+  assert.equal(state.ended, true);
+  assert.equal(finishedLabel, "Custom passage · Windows Hindi");
+  lc.dispose();
+  assert.equal(lc.signal.aborted, true);
+  assert.equal(disposed, true);
 });
