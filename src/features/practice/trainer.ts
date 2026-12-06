@@ -10,7 +10,8 @@ import {
   updatePracticeSettings,
 } from "../../stores/practiceSettings.ts";
 import { formatTopicLabel } from "./passageText.ts";
-import { createClock, formatClock } from "./clock.ts";
+import { createClock } from "./clock.ts";
+import { formatStatsSnapshot } from "./stats.ts";
 import { GuidedInputController } from "./guided.ts";
 import { createRenderer, setBodyClass } from "./renderer.ts";
 import { bindPracticeInput } from "./input.ts";
@@ -107,17 +108,15 @@ export function mountTrainer(options: TrainerOptions) {
     onGuidedState: callbacks.guided,
     onMessage: callbacks.message,
     onConfig: callbacks.config,
-    onPublishStats: (r, secondsLeft) => {
-      callbacks.stats({
-        clock: formatClock(
-          state.mode !== 0,
-          r.wordsCompleted,
-          state.words.length,
+    onPublishStats: (raw, secondsLeft) =>
+      callbacks.stats(
+        formatStatsSnapshot({
+          raw,
+          finite: state.mode !== 0,
+          totalWords: state.words.length,
           secondsLeft,
-        ),
-        ...r,
-      });
-    },
+        }),
+      ),
     getStats: (last) =>
       state.run.stats(
         clock.elapsed(),

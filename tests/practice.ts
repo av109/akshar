@@ -9,6 +9,7 @@ import { GuidedInputController } from "../src/features/practice/guided.ts";
 import { createCaret } from "../src/components/caret.ts";
 import type { WordBox } from "../src/components/passage.ts";
 import { buildSessionResult } from "../src/features/practice/result.ts";
+import { formatStatsSnapshot } from "../src/features/practice/stats.ts";
 import {
   createPracticeLifecycle,
   type PracticeState,
@@ -258,4 +259,23 @@ test("lifecycle resets, starts, finishes, and cleans up timers", () => {
   lc.dispose();
   assert.equal(lc.signal.aborted, true);
   assert.equal(disposed, true);
+});
+
+test("stats formats snapshot clock for timed and finite modes", () => {
+  const timed = formatStatsSnapshot({
+    raw: {
+      netWpm: 20,
+      rawWpm: 22,
+      accuracy: "95%",
+      errors: 1,
+      consistency: "88%",
+      seconds: 15,
+      wordsCompleted: 5,
+    },
+    finite: false,
+    totalWords: 100,
+    secondsLeft: 45,
+  });
+  assert.equal(timed.clock, "0:45");
+  assert.equal(timed.netWpm, 20);
 });
