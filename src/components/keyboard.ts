@@ -1,4 +1,5 @@
-import { rows, up, map, key, upper } from "../features/typing-engine/gail";
+import { rows, up, map, key, upper } from "../features/typing-engine/gail.ts";
+
 export function keyboard(container: HTMLElement, press: (key: string) => void) {
   const buttons = new Map<string, HTMLButtonElement>();
   const layers = [rows, up].map((layout) => {
@@ -37,10 +38,20 @@ export function keyboard(container: HTMLElement, press: (key: string) => void) {
       manual = true;
       show(!shifted);
     },
+    setShifted(next: boolean) {
+      if (next !== shifted) show(next);
+    },
+    reset() {
+      manual = false;
+      lastKey = undefined;
+      active?.classList.remove("lit");
+      active = undefined;
+      show(false);
+    },
     highlight(k: string) {
-      if (lastKey !== undefined && k !== lastKey) manual = false;
-      lastKey = k;
-      if (!manual && upper(k) !== shifted) show(!shifted);
+      if (k && lastKey !== undefined && k !== lastKey) manual = false;
+      if (k) lastKey = k;
+      if (k && !manual && upper(k) !== shifted) show(!shifted);
       const next = buttons.get(k === " " && shifted ? "shiftSpace" : k);
       if (next === active) return;
       active?.classList.remove("lit");

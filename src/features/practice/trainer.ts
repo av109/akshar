@@ -25,6 +25,7 @@ export function mountTrainer(options: TrainerOptions) {
   const { paper, field, dialog } = els;
   const guidedInput = new GuidedInputController();
   const clock = createClock(60, false);
+  let capsWarning = false;
 
   const state: PracticeState = {
     mode: 0,
@@ -95,7 +96,10 @@ export function mountTrainer(options: TrainerOptions) {
       field.value = "";
       field.readOnly = false;
     },
-    onResetPassage: renderer.resetPassage,
+    onResetPassage: (words) => {
+      keys.reset();
+      renderer.resetPassage(words);
+    },
     onPaintInitial: () => {
       renderer.paint(0, "", false, progress(0, ""));
       renderer.position();
@@ -215,6 +219,16 @@ export function mountTrainer(options: TrainerOptions) {
       renderer.schedule();
     },
     onGuidedKey: handleGuidedKey,
+    onShift: keys.setShifted,
+    onCapsLock: (active) => {
+      if (active) {
+        capsWarning = true;
+        callbacks.message("Caps Lock is on");
+      } else if (capsWarning) {
+        capsWarning = false;
+        callbacks.message("");
+      }
+    },
     onRestart: lifecycle.restart,
     onMessage: callbacks.message,
   });

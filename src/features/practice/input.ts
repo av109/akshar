@@ -12,6 +12,8 @@ export function bindPracticeInput(options: {
   onSync: () => void;
   onComposingInput: () => void;
   onGuidedKey: (key: string) => void;
+  onShift: (down: boolean) => void;
+  onCapsLock: (active: boolean) => void;
   onRestart: () => void;
   onMessage: (message: string) => void;
 }): void {
@@ -29,6 +31,8 @@ export function bindPracticeInput(options: {
     onSync,
     onComposingInput,
     onGuidedKey,
+    onShift,
+    onCapsLock,
     onRestart,
     onMessage,
   } = options;
@@ -116,6 +120,11 @@ export function bindPracticeInput(options: {
     "keydown",
     (e) => {
       if (dialog.open || isComposing() || e.isComposing) return;
+      if (isGuided()) onCapsLock(e.getModifierState("CapsLock"));
+      if (e.key === "Shift" && !e.repeat && !isGuided()) {
+        onShift(true);
+        return;
+      }
       if (e.key === "Escape") {
         onRestart();
         return;
@@ -153,6 +162,22 @@ export function bindPracticeInput(options: {
           onBegin();
         }
       }
+    },
+    { signal },
+  );
+
+  document.addEventListener(
+    "keyup",
+    (e) => {
+      if (isGuided()) onCapsLock(e.getModifierState("CapsLock"));
+      if (e.key === "Shift" && !isGuided()) onShift(false);
+    },
+    { signal },
+  );
+  window.addEventListener(
+    "blur",
+    () => {
+      if (!isGuided()) onShift(false);
     },
     { signal },
   );

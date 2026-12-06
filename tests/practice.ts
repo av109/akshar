@@ -10,6 +10,7 @@ import { createCaret } from "../src/components/caret.ts";
 import type { WordBox } from "../src/components/passage.ts";
 import { buildSessionResult } from "../src/features/practice/result.ts";
 import { formatStatsSnapshot } from "../src/features/practice/stats.ts";
+import { keyboard } from "../src/components/keyboard.ts";
 import {
   createPracticeLifecycle,
   type PracticeState,
@@ -278,4 +279,60 @@ test("stats formats snapshot clock for timed and finite modes", () => {
   });
   assert.equal(timed.clock, "0:45");
   assert.equal(timed.netWpm, 20);
+});
+
+test("keyboard preserves manual Shift across focus and wrong keys, and supports reset", () => {
+  const prevDoc = globalThis.document;
+  const makeEl = () => {
+    const classes = new Set<string>();
+    const el = {
+      children: [] as unknown[],
+      style: {} as Record<string, string>,
+      title: "",
+      textContent: "",
+      classList: {
+        add: (c: string) => classes.add(c),
+        remove: (c: string) => classes.delete(c),
+        has: (c: string) => classes.has(c),
+      },
+      append: (...args: unknown[]) => el.children.push(...args),
+      replaceChildren: (...args: unknown[]) => {
+        el.children = [...args];
+      },
+    };
+    return el;
+  };
+  globalThis.document = {
+    createElement: makeEl,
+  } as unknown as Document;
+
+  try {
+    const container = makeEl();
+    const kb = keyboard(container as unknown as HTMLElement, () => {});
+    const baseLayer = container.children[0];
+
+    kb.toggle();
+    const shiftedLayer = container.children[0];
+    assert.notEqual(shiftedLayer, baseLayer);
+
+    // Same unshifted key on focus repaint keeps shifted layer.
+    kb.highlight("d");
+    assert.equal(container.children[0], shiftedLayer);
+
+    // Wrong key (highlight("")) keeps shifted layer.
+    kb.highlight("");
+    assert.equal(container.children[0], shiftedLayer);
+
+    // Changing to a new expected unshifted key returns to base layer.
+    kb.highlight("f");
+    assert.equal(container.children[0], baseLayer);
+
+    // Physical Shift setShifted and reset().
+    kb.setShifted(true);
+    assert.equal(container.children[0], shiftedLayer);
+    kb.reset();
+    assert.equal(container.children[0], baseLayer);
+  } finally {
+    globalThis.document = prevDoc;
+  }
 });
