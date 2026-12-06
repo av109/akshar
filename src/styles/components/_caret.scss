@@ -1,0 +1,51 @@
+#cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  width: 0.1em;
+  height: 1.2em;
+  border-radius: 0.06em;
+  background-color: var(--color-accent);
+  transform-origin: top left;
+  transition: transform var(--speed) var(--motion);
+  pointer-events: none;
+
+  &.wrap {
+    transition: none;
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+body:not(.typing) #cursor {
+  animation: blink 1s infinite;
+}
+
+#paper[data-shape="underline"] #cursor {
+  width: var(--cw);
+  height: 0.09em;
+  border-radius: 0;
+}
+
+#paper[data-shape="outline"] #cursor {
+  width: var(--cw);
+  border: 0.05em solid var(--color-accent);
+  background: none;
+  animation: none;
+}
+
+#paper[data-shape="block"] #cursor {
+  width: var(--cw);
+  opacity: 0.32;
+  animation: none;
+}

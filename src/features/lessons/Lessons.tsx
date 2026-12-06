@@ -14,7 +14,7 @@ export function Lessons(props: {
         {(d) => {
           const { minutes, label, kind } = lessonPlan(d);
           return (
-            <button class="historyRow" onClick={() => props.start(d)}>
+            <button class="btn historyRow" onClick={() => props.start(d)}>
               {props.rows.some((r) => r.day === d && r.seconds >= minutes * 60)
                 ? "✓ "
                 : ""}
@@ -23,10 +23,16 @@ export function Lessons(props: {
           );
         }}
       </For>
-      <button disabled={!offset()} onClick={() => set(offset() - 28)}>
+      <button
+        class="btn"
+        disabled={!offset()}
+        onClick={() => set(offset() - 28)}
+      >
         Previous
       </button>
-      <button onClick={() => set(offset() + 28)}>Next 28 days →</button>
+      <button class="btn" onClick={() => set(offset() + 28)}>
+        Next 28 days →
+      </button>
     </>
   );
 }

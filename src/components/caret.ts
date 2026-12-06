@@ -16,6 +16,16 @@ export function createCaret(
   let lastLine = -1;
   let scrollGoal = 0;
 
+  function lineHeight(): number {
+    if (typeof getComputedStyle === "function") {
+      const parsed = parseFloat(
+        getComputedStyle(paper).getPropertyValue("--line-height-passage"),
+      );
+      if (parsed > 0) return parsed;
+    }
+    return LINE_HEIGHT;
+  }
+
   function movePage(y: number): void {
     scrollGoal = Math.min(
       y,
@@ -43,10 +53,11 @@ export function createCaret(
         rect = lines[lines.length - 1] || rect;
       }
 
+      const lh = lineHeight();
       const height = caret.offsetHeight || DEFAULT_CARET_HEIGHT;
       const top =
         rect.top - paperRect.top + paper.scrollTop + (rect.height - height) / 2;
-      const line = Math.max(0, Math.floor((top + height / 2) / LINE_HEIGHT));
+      const line = Math.max(0, Math.floor((top + height / 2) / lh));
       caret.classList.toggle("wrap", line !== lastLine);
       lastLine = line;
 
@@ -71,10 +82,10 @@ export function createCaret(
       caret.style.transform = `translate3d(${x}px,${y}px,0)`;
 
       if (
-        line * LINE_HEIGHT >= scrollGoal + paper.clientHeight ||
-        line * LINE_HEIGHT < scrollGoal
+        line * lh >= scrollGoal + paper.clientHeight ||
+        line * lh < scrollGoal
       ) {
-        movePage(Math.max(0, (line - 1) * LINE_HEIGHT));
+        movePage(Math.max(0, (line - 1) * lh));
       }
 
       if (!isExpanded()) {

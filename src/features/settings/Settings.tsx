@@ -36,11 +36,14 @@ export default function Settings(props: {
     }
   });
   return (
-    <details onToggle={() => props.onToggle?.()}>
-      <summary>⌨　Hindi · Remington GAIL　⚙ Settings　⌄</summary>
-      <div id="entry">
+    <details class="disclosure" onToggle={() => props.onToggle?.()}>
+      <summary class="disclosure-summary">
+        ⌨　Hindi · Remington GAIL　⚙ Settings　⌄
+      </summary>
+      <div id="entry" class="settings-panel">
         Input　
         <select
+          class="select"
           aria-label="Keyboard input"
           value={practiceSettings.inputMode}
           onChange={(e) => {
@@ -54,6 +57,7 @@ export default function Settings(props: {
           <option value="guided">English keyboard · guided</option>
         </select>{" "}
         <select
+          class="select"
           aria-label="Error handling"
           value={practiceSettings.strict ? "1" : "0"}
           onChange={(e) => {
@@ -92,6 +96,7 @@ export default function Settings(props: {
         <label>
           Caret{" "}
           <select
+            class="select"
             value={practiceSettings.caretShape}
             onChange={(e) => {
               updatePracticeSettings({
@@ -109,6 +114,7 @@ export default function Settings(props: {
         <label>
           Motion{" "}
           <select
+            class="select"
             value={practiceSettings.motionMs}
             onChange={(e) => {
               updatePracticeSettings({
@@ -148,6 +154,7 @@ export default function Settings(props: {
         <label>
           Hindi font{" "}
           <select
+            class="select"
             value={props.font}
             onChange={(e) => props.setFont(e.currentTarget.value)}
           >
@@ -165,6 +172,7 @@ export default function Settings(props: {
         <label>
           Size{" "}
           <select
+            class="select"
             value={props.size}
             onChange={(e) => props.setSize(e.currentTarget.value)}
           >

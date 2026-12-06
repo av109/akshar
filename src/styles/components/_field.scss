@@ -1,0 +1,38 @@
+#field {
+  height: 5rem;
+  font-family: "Noto Sans Devanagari", sans-serif;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  caret-color: var(--color-accent);
+  resize: none;
+}
+
+body:not(.expanded) #field {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#hint {
+  display: block;
+  min-height: 1.75rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-hint);
+  font-family: "Noto Sans Devanagari", sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  overflow-wrap: break-word;
+
+  &.is-error {
+    color: var(--color-hint-error);
+  }
+}
+
+#msg {
+  color: var(--color-notice);
+}

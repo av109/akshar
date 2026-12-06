@@ -6,11 +6,7 @@ export default defineConfig({
   plugins: [solid()],
   css: {
     postcss: {
-      plugins: [
-        tailwind({
-          content: ["./src/**/*.{tsx,ts,js}"],
-        }),
-      ],
+      plugins: [tailwind()],
     },
   },
   build: {

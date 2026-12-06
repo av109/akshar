@@ -1,7 +1,7 @@
 import type { Stats } from "../features/practice/types";
 export function Metrics(props: { stats: Stats; words: boolean }) {
   return (
-    <article>
+    <article class="metrics">
       <div>
         <b>{props.stats.clock}</b>
         {props.words ? "words" : "time"}

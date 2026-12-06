@@ -1,0 +1,39 @@
+body {
+  width: 92%;
+  max-width: 1180px;
+  margin: 0 auto;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: "Roboto Mono", "Noto Sans Devanagari", monospace;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+a {
+  text-decoration: underline;
+
+  &:hover {
+    color: var(--color-accent);
+  }
+}
+
+option {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+input {
+  accent-color: var(--color-accent);
+}
+
+textarea,
+form input {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background-color: var(--color-surface);
+  padding: 0.75rem;
+  color: var(--color-text);
+  outline-color: var(--color-accent);
+}

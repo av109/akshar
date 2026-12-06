@@ -1,0 +1,43 @@
+@use "../abstracts" as *;
+
+#paper {
+  position: relative;
+  isolation: isolate;
+  height: calc(var(--line-height-passage) * 3);
+  overflow: hidden;
+  color: var(--color-border);
+  line-height: var(--line-height-passage);
+  word-spacing: 0.26em;
+  overflow-anchor: none;
+  cursor: text;
+  user-select: none;
+
+  @include respond(sm, max) {
+    font-size: min(29px, 7vw) !important;
+  }
+}
+
+.word {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.ok,
+.partial {
+  color: var(--color-text);
+}
+
+.err {
+  color: var(--color-error);
+}
+
+.surplus {
+  color: var(--color-error-dim);
+  white-space: pre-wrap;
+}
+
+.missed {
+  box-shadow: inset 0 -2px var(--color-error);
+}

@@ -21,10 +21,12 @@ export function Review(props: {
         <Chart single rows={[props.r]} />
       </Show>
       <p>
-        <button onClick={() => props.retry()}>Restart current test</button>
+        <button class="btn" onClick={() => props.retry()}>
+          Restart current test
+        </button>
         <Show when={props.r.mistakes.length}>
           <button
-            class="active"
+            class="btn active"
             onClick={() =>
               props.drill([...new Set(props.r.mistakes.map((x) => x[0]))])
             }

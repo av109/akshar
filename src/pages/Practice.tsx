@@ -166,10 +166,10 @@ export function App() {
           }}
         />
       </main>
-      <div class="text-center text-[#e2b714]" role="status">
+      <div class="text-center text-accent" role="status">
         {notice()}
       </div>
-      <div id="credit" class="py-6 text-center text-xs text-[#97999a]">
+      <div id="credit" class="credit py-6 text-center text-xs text-muted">
         Akshar · adapted from{" "}
         <a href="https://github.com/monkeytypegame/monkeytype">Monkeytype</a> ·{" "}
         <a href="./NOTICE.txt">Credits</a> · <a href="./LICENSE.txt">GPL v3</a>{" "}

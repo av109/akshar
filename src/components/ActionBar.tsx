@@ -14,27 +14,34 @@ export function ActionBar(props: {
 }) {
   return (
     <>
-      <footer>
-        <label
-          id="hint"
-          style={{ color: props.hint.error ? "#ef7583" : "#a5a6a1" }}
-        >
+      <footer class="action-bar">
+        <label id="hint" classList={{ "is-error": props.hint.error }}>
           {props.hint.text}
         </label>
-        <button onClick={() => props.onRestart()}>↻ Restart</button>
-        <button onClick={() => props.onFresh()}>⇄ New text</button>
-        <button onClick={() => props.onFinish()}>✓ Finish</button>
+        <button class="btn" onClick={() => props.onRestart()}>
+          ↻ Restart
+        </button>
+        <button class="btn" onClick={() => props.onFresh()}>
+          ⇄ New text
+        </button>
+        <button class="btn" onClick={() => props.onFinish()}>
+          ✓ Finish
+        </button>
       </footer>
-      <footer>
+      <footer class="action-bar">
         ⌨　Remington GAIL　
-        <button onClick={() => props.onToggleShift()}>⇧ Shift</button>
+        <button class="btn" onClick={() => props.onToggleShift()}>
+          ⇧ Shift
+        </button>
         <button
+          class="btn"
           aria-pressed={props.keyboardVisible}
           onClick={() => props.onToggleKeyboard()}
         >
           Keyboard
         </button>
         <button
+          class="btn"
           aria-pressed={props.expanded}
           onClick={() => props.onToggleExpanded()}
         >

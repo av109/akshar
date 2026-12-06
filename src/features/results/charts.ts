@@ -37,8 +37,13 @@ export function plot(
           w: p.netWpm,
           raw: p.rawWpm,
         }));
-  const ink = "#d1d0c5",
-    grid = "#404346";
+  const styles = getComputedStyle(document.documentElement);
+  const token = (name: string, fallback: string) =>
+    styles.getPropertyValue(name).trim() || fallback;
+  const ink = token("--color-text", "#d1d0c5");
+  const grid = token("--color-chart-grid", "#404346");
+  const accent = token("--color-accent", "#e2b714");
+  const rawColor = token("--color-chart-raw", "#91b9cd");
   return new Chart(canvas, {
     type: "line",
     data: {
@@ -47,14 +52,14 @@ export function plot(
         {
           label: "Net WPM",
           data: points.map((p) => p.w),
-          borderColor: "#e2b714",
-          backgroundColor: "#e2b71412",
+          borderColor: accent,
+          backgroundColor: accent + "12",
           fill: false,
         },
         {
           label: "Raw WPM",
           data: points.map((p) => p.raw ?? null),
-          borderColor: "#91b9cd",
+          borderColor: rawColor,
           borderDash: [5, 4],
         },
       ],

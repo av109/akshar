@@ -1,0 +1,44 @@
+@use "../abstracts" as *;
+
+#kb {
+  max-width: 790px;
+  margin: 0 auto;
+  font-family: "Noto Sans Devanagari", sans-serif;
+  text-align: center;
+
+  button {
+    width: 6.6%;
+    margin: 0.125rem 1px;
+    border-bottom: 2px solid var(--color-key-border);
+    border-radius: 0.5rem;
+    background-color: var(--color-surface);
+    padding: 0.25rem 0;
+    color: var(--color-text);
+    font-size: 1rem;
+    line-height: 1.5rem;
+
+    @include respond(sm) {
+      font-size: 1.25rem;
+      line-height: 1.75rem;
+    }
+
+    @include respond(sm, max) {
+      width: 7%;
+      margin-inline: 0;
+    }
+  }
+
+  small {
+    display: block;
+    padding-left: 0.25rem;
+    font-family: "Roboto Mono", "Noto Sans Devanagari", monospace;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    text-align: left;
+  }
+
+  .lit {
+    background-color: var(--color-accent);
+    color: var(--color-bg);
+  }
+}

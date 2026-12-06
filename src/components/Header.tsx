@@ -23,16 +23,15 @@ export function Header(props: {
   ];
 
   return (
-    <header class="flex flex-wrap items-center py-5 md:py-7">
+    <header class="site-header flex flex-wrap items-center py-5 md:py-7">
       <strong class="mr-7 font-sans text-3xl tracking-tight">
-        <i class="rounded-lg bg-[#e2b714] px-2 py-1 not-italic text-[#323437]">
-          अ
-        </i>{" "}
+        <i class="rounded-lg bg-accent px-2 py-1 not-italic text-bg">अ</i>{" "}
         akshar
       </strong>
       <For each={controls}>
         {([label, icon, target]) => (
           <button
+            class="btn"
             classList={{ active: label === "Practice" }}
             onClick={() =>
               target ? props.onOpenPanel(target) : props.onPractice()

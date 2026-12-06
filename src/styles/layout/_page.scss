@@ -1,0 +1,45 @@
+@use "../abstracts" as *;
+
+.site-header {
+  svg {
+    display: inline-block;
+    margin-right: 0.25rem;
+    vertical-align: middle;
+  }
+}
+
+.action-bar {
+  margin: 1.25rem 0;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.site-header,
+.toolbar,
+.disclosure,
+.credit,
+.metrics > div {
+  transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.typing.compact {
+  :is(.site-header, .toolbar, .disclosure:not([open]), .credit):not(
+    :hover,
+    :focus-within
+  ) {
+    opacity: 0.1;
+  }
+
+  .metrics:not(:hover) > div:nth-child(n + 3) {
+    opacity: 0;
+  }
+}
+
+@include reduced-motion {
+  *,
+  #cursor,
+  body:not(.typing) #cursor {
+    animation: none !important;
+    transition: none !important;
+  }
+}

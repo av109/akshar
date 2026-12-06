@@ -22,10 +22,11 @@ export function TestControls(props: {
 }) {
   const mode = () => props.config.mode;
   return (
-    <section>
+    <section class="toolbar">
       <For each={["Timed", "Words", "Custom"]}>
         {(name, i) => (
           <button
+            class="btn"
             classList={{ selected: mode() === i() }}
             aria-pressed={mode() === i()}
             onClick={() =>
@@ -37,6 +38,7 @@ export function TestControls(props: {
         )}
       </For>
       <select
+        class="select"
         aria-label="Practice material"
         hidden={mode() === 2}
         value={practiceSettings.material}
@@ -49,6 +51,7 @@ export function TestControls(props: {
         </For>
       </select>
       <select
+        class="select"
         aria-label="Difficulty"
         hidden={mode() === 2 || practiceSettings.material === "hindi200"}
         value={practiceSettings.level}
@@ -59,12 +62,13 @@ export function TestControls(props: {
         </For>
       </select>
       <Show when={mode() !== 2}>
-        <div id="times">
+        <div id="times" class="toolbar-times">
           <For
             each={mode() ? [10, 25, 50, 100] : [15, 30, 60, 120, 300, 600, 900]}
           >
             {(n) => (
               <button
+                class="btn"
                 classList={{ active: props.config.amount === n }}
                 aria-pressed={props.config.amount === n}
                 onClick={() => props.size(n)}

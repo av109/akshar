@@ -1,0 +1,11 @@
+.historyRow {
+  display: block;
+  width: 100%;
+  border-top: 1px solid var(--color-history-border);
+  color: var(--color-history-text);
+  text-align: left;
+
+  &:hover {
+    color: var(--color-accent);
+  }
+}

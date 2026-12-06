@@ -72,7 +72,7 @@ export function Cloud() {
           autocomplete="off"
           placeholder="Firebase account password"
         />
-        <button class="active" disabled={busy()}>
+        <button class="btn active" disabled={busy()}>
           Sign in and sync
         </button>
         <p role="status">{status()}</p>

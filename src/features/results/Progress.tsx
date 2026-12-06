@@ -23,11 +23,13 @@ export function Progress(props: { review: (r: Session) => void }) {
         <Show when={history()} keyed>
           {(list) => <Chart rows={list} single={false} />}
         </Show>
-        <button onClick={backup}>Download history ↓</button>
+        <button class="btn" onClick={backup}>
+          Download history ↓
+        </button>
         <p>Select a session to review mistakes.</p>
         <For each={history()}>
           {(r) => (
-            <button class="historyRow" onClick={() => props.review(r)}>
+            <button class="btn historyRow" onClick={() => props.review(r)}>
               {r.date} · {r.netWpm} WPM · {r.accuracy}
             </button>
           )}

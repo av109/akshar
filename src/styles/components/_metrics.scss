@@ -1,0 +1,45 @@
+@use "../abstracts" as *;
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: clamp(30px, 8vh, 90px);
+  margin-bottom: 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+
+  @include respond(sm) {
+    gap: 2.25rem;
+  }
+
+  b {
+    display: block;
+    color: var(--color-accent);
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 400;
+  }
+
+  > div:nth-child(n + 3) b {
+    color: var(--color-text);
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+  }
+}
+
+.metric {
+  border-radius: 0.5rem;
+  background-color: var(--color-bg);
+  padding: 0.75rem;
+
+  b {
+    display: block;
+    color: var(--color-accent);
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+  }
+}

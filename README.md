@@ -15,3 +15,14 @@ Use a dedicated Firebase project with Firestore, Email/Password authentication a
 - `src/lib/firebase` handles optional sync. Solid history signals live in `src/stores`. Page composition lives in `src/pages`.
 
 The coverage report is for the pure engine, not browser integration. The build also runs the Solid ESLint rules, Oxlint and TypeScript checks.
+
+
+## Styling
+
+- **SCSS (`src/styles/`)**: used for reusable components, stateful/animated elements, pseudo-elements, JS-rendered DOM (passage, caret, keyboard), and theme tokens.
+  - `abstracts/`: `_tokens.scss` (CSS custom properties), `_mixins.scss` (`respond()`, `reduced-motion`), `_index.scss`
+  - `base/`: `_fonts.scss`, `_reset.scss`
+  - `layout/`: `_page.scss`
+  - `components/`: `_button.scss`, `_toolbar.scss`, `_metrics.scss`, `_passage.scss`, `_caret.scss`, `_keyboard.scss`, `_dialog.scss`, `_field.scss`, `_history.scss`
+- **Tailwind (`src/styles/tailwind.css`, `tailwind.config.ts`)**: used only for one-off layout utilities (`flex`, `grid`, `gap`, `margin`, responsive spacing) and token colors (`bg-accent`, `text-bg`, `text-muted`, `text-accent`).
+- **Tokens**: `--color-bg`, `--color-surface`, `--color-text`, `--color-muted`, `--color-border`, `--color-accent`, `--color-error`, `--color-error-dim`, `--color-notice`, `--color-key-border`, `--color-history-border`, `--color-history-text`, `--color-hint`, `--color-hint-error`, `--color-chart-grid`, `--color-chart-raw`, `--color-backdrop`, `--line-height-passage`, `--speed`, `--motion`.

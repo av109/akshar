@@ -25,12 +25,13 @@ export function PanelDialog(props: {
   return (
     <dialog
       id="dlg"
+      class="dialog"
       ref={(el) => props.dialogRef(el)}
       onClose={() => props.onClose()}
     >
       <button
         aria-label="Close"
-        class="float-right"
+        class="btn float-right"
         onClick={() => props.onRequestClose()}
       >
         ✕
@@ -46,13 +47,13 @@ export function PanelDialog(props: {
           <h2>Custom text</h2>
           <p>Paste a Hindi passage. The test ends at the last word.</p>
           <textarea
-            id="customText"
+            class="custom-text"
             aria-label="Custom Hindi passage"
             value={props.custom}
             onInput={(e) => props.onCustomInput(e.currentTarget.value)}
           />
           <button
-            class="active"
+            class="btn active"
             disabled={!props.custom.trim()}
             onClick={() => props.onStartCustom()}
           >
