@@ -15,6 +15,11 @@ export function setBodyClass(className: string, active: boolean): void {
   document.body.classList.toggle(className, active);
 }
 
+/** Reads a CSS state class on `document.body` from a single helper. */
+export function hasBodyClass(className: string): boolean {
+  return document.body.classList.contains(className);
+}
+
 export function createRenderer(options: {
   paper: HTMLElement;
   field: HTMLTextAreaElement;
@@ -36,7 +41,9 @@ export function createRenderer(options: {
 }) {
   const { paper, field, onHint, highlightKey, getState } = options;
   const segmenter = new Intl.Segmenter("hi", { granularity: "grapheme" });
-  const cursor = createCaret(paper, field, options.isSmooth);
+  const cursor = createCaret(paper, field, options.isSmooth, () =>
+    hasBodyClass("expanded"),
+  );
 
   let boxes: WordBox[] = [];
   let caretEl: HTMLDivElement | null = null;

@@ -156,4 +156,14 @@ test("createCaret positions caret and tracks wrapping", () => {
   assert.equal(props["--cw"], "11px");
   assert.equal(classes.has("wrap"), true);
   assert.equal(field.style.left, "49px");
+
+  const expandedCaret = createCaret(
+    paper,
+    field,
+    () => false,
+    () => true,
+  );
+  field.style.left = "keep";
+  expandedCaret.position(box, 1, caretEl);
+  assert.equal(field.style.left, "keep");
 });

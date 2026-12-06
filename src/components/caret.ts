@@ -10,8 +10,7 @@ export function createCaret(
   paper: HTMLElement,
   field: HTMLElement,
   isSmooth: () => boolean,
-  isExpanded: () => boolean = () =>
-    document.body.classList.contains("expanded"),
+  isExpanded: () => boolean,
 ) {
   let lastLine = -1;
   let scrollGoal = 0;
