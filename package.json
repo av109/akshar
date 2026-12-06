@@ -27,10 +27,8 @@
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "chart.js": "^4.6.2",
     "fflate": "^0.8.3",
-    "firebase": "^12.19.0",
     "idb": "^8.0.4",
-    "solid-js": "^1.9.20",
-    "zod": "^4.6.7"
+    "solid-js": "^1.9.20"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

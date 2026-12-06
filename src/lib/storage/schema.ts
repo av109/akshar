@@ -1,68 +1,169 @@
-import * as z from "zod/mini";
-
 import { VERSION } from "./version.ts";
 
-const number = z.number().check(z.nonnegative());
-const idField = z.optional(z.string().check(z.regex(/^[a-zA-Z0-9-]{1,100}$/)));
-const speed = z.union([number, z.string().check(z.regex(/^\d+(\.\d+)?$/))]);
-const mistakeTuple = z.tuple([z.string(), z.string(), z.string()]);
+export type SessionSample = {
+  seconds: number;
+  netWpm: number;
+  rawWpm: number;
+};
 
-const v2Sample = z.object({
-  seconds: number,
-  netWpm: number,
-  rawWpm: number,
-});
+export type Session = {
+  version: typeof VERSION;
+  id?: string;
+  date: string;
+  day: number;
+  netWpm: number;
+  rawWpm?: number;
+  accuracy: string;
+  consistency?: string;
+  errors?: number;
+  wordsCompleted: number;
+  seconds: number;
+  label?: string;
+  guide?: boolean;
+  mistakes: [string, string, string][];
+  series: SessionSample[];
+  created?: number;
+};
 
-const v2Session = z.object({
-  version: z.literal(VERSION),
-  id: idField,
-  date: z.string(),
-  day: z._default(number, 0),
-  netWpm: number,
-  rawWpm: z.optional(number),
-  accuracy: z.string(),
-  consistency: z.optional(z.string()),
-  errors: z.optional(number),
-  wordsCompleted: number,
-  seconds: number,
-  label: z.optional(z.string()),
-  guide: z.optional(z.boolean()),
-  mistakes: z.array(mistakeTuple),
-  series: z._default(z.array(v2Sample), []),
-  created: z.optional(number),
-});
+const ID_RE = /^[a-zA-Z0-9-]{1,100}$/;
+const SPEED_RE = /^\d+(\.\d+)?$/;
 
-const v1Sample = z.object({ s: number, w: number, raw: number });
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  Boolean(v) && typeof v === "object" && !Array.isArray(v);
 
-const v1Session = z.object({
-  version: z.optional(z.literal(1)),
-  id: idField,
-  date: z.string(),
-  day: z._default(number, 0),
-  w: z.pipe(speed, z.transform(Number)),
-  raw: z.optional(number),
-  a: z.string(),
-  c: z.optional(z.string()),
-  bad: z.optional(number),
-  j: number,
-  t: number,
-  label: z.optional(z.string()),
-  guide: z.optional(z.boolean()),
-  e: z.array(mistakeTuple),
-  series: z._default(z.array(v1Sample), []),
-  created: z.optional(number),
-});
+const isNum = (v: unknown): v is number =>
+  typeof v === "number" && Number.isFinite(v) && v >= 0;
 
-export type Session = z.infer<typeof v2Session>;
+const isOptNum = (v: unknown): v is number | undefined =>
+  v === undefined || isNum(v);
 
-const v1ToV2 = z.pipe(
-  v1Session,
-  z.transform((r): Session => ({
+const isOptStr = (v: unknown): v is string | undefined =>
+  v === undefined || typeof v === "string";
+
+const isMistake = (v: unknown): v is [string, string, string] =>
+  Array.isArray(v) &&
+  v.length === 3 &&
+  typeof v[0] === "string" &&
+  typeof v[1] === "string" &&
+  typeof v[2] === "string";
+
+function parseV2(r: Record<string, unknown>): Session | null {
+  if (
+    r.version !== VERSION ||
+    (r.id !== undefined && (typeof r.id !== "string" || !ID_RE.test(r.id))) ||
+    typeof r.date !== "string" ||
+    !isOptNum(r.day) ||
+    !isNum(r.netWpm) ||
+    !isOptNum(r.rawWpm) ||
+    typeof r.accuracy !== "string" ||
+    !isOptStr(r.consistency) ||
+    !isOptNum(r.errors) ||
+    !isNum(r.wordsCompleted) ||
+    !isNum(r.seconds) ||
+    !isOptStr(r.label) ||
+    (r.guide !== undefined && typeof r.guide !== "boolean") ||
+    !Array.isArray(r.mistakes) ||
+    !r.mistakes.every(isMistake) ||
+    !isOptNum(r.created)
+  ) {
+    return null;
+  }
+
+  let series: SessionSample[] = [];
+  if (r.series !== undefined) {
+    if (!Array.isArray(r.series)) return null;
+    series = [];
+    for (const item of r.series) {
+      if (
+        !isRecord(item) ||
+        !isNum(item.seconds) ||
+        !isNum(item.netWpm) ||
+        !isNum(item.rawWpm)
+      ) {
+        return null;
+      }
+      series.push({
+        seconds: item.seconds,
+        netWpm: item.netWpm,
+        rawWpm: item.rawWpm,
+      });
+    }
+  }
+
+  return {
     version: VERSION,
     ...(r.id !== undefined ? { id: r.id } : {}),
     date: r.date,
-    day: r.day,
-    netWpm: r.w,
+    day: r.day ?? 0,
+    netWpm: r.netWpm,
+    ...(r.rawWpm !== undefined ? { rawWpm: r.rawWpm } : {}),
+    accuracy: r.accuracy,
+    ...(r.consistency !== undefined ? { consistency: r.consistency } : {}),
+    ...(r.errors !== undefined ? { errors: r.errors } : {}),
+    wordsCompleted: r.wordsCompleted,
+    seconds: r.seconds,
+    ...(r.label !== undefined ? { label: r.label } : {}),
+    ...(r.guide !== undefined ? { guide: r.guide } : {}),
+    mistakes: r.mistakes,
+    series,
+    ...(r.created !== undefined ? { created: r.created } : {}),
+  };
+}
+
+function parseV1AndUpgrade(r: Record<string, unknown>): Session | null {
+  if (r.version !== undefined && r.version !== 1) return null;
+  const w = isNum(r.w)
+    ? r.w
+    : typeof r.w === "string" && SPEED_RE.test(r.w)
+      ? Number(r.w)
+      : null;
+
+  if (
+    w === null ||
+    (r.id !== undefined && (typeof r.id !== "string" || !ID_RE.test(r.id))) ||
+    typeof r.date !== "string" ||
+    !isOptNum(r.day) ||
+    !isOptNum(r.raw) ||
+    typeof r.a !== "string" ||
+    !isOptStr(r.c) ||
+    !isOptNum(r.bad) ||
+    !isNum(r.j) ||
+    !isNum(r.t) ||
+    !isOptStr(r.label) ||
+    (r.guide !== undefined && typeof r.guide !== "boolean") ||
+    !Array.isArray(r.e) ||
+    !r.e.every(isMistake) ||
+    !isOptNum(r.created)
+  ) {
+    return null;
+  }
+
+  const series: SessionSample[] = [];
+  if (r.series !== undefined) {
+    if (!Array.isArray(r.series)) return null;
+    for (const item of r.series) {
+      if (
+        !isRecord(item) ||
+        !isNum(item.s) ||
+        !isNum(item.w) ||
+        !isNum(item.raw)
+      ) {
+        return null;
+      }
+      series.push({
+        seconds: item.s,
+        netWpm: item.w,
+        rawWpm: item.raw,
+      });
+    }
+  }
+
+  return {
+    version: VERSION,
+    ...(r.id !== undefined ? { id: r.id } : {}),
+    date: r.date,
+    day: r.day ?? 0,
+    netWpm: w,
     ...(r.raw !== undefined ? { rawWpm: r.raw } : {}),
     accuracy: r.a,
     ...(r.c !== undefined ? { consistency: r.c } : {}),
@@ -72,17 +173,22 @@ const v1ToV2 = z.pipe(
     ...(r.label !== undefined ? { label: r.label } : {}),
     ...(r.guide !== undefined ? { guide: r.guide } : {}),
     mistakes: r.e,
-    series: r.series.map((p) => ({
-      seconds: p.s,
-      netWpm: p.w,
-      rawWpm: p.raw,
-    })),
+    series,
     ...(r.created !== undefined ? { created: r.created } : {}),
-  })),
-);
+  };
+}
 
 // Accepts v2 records, v1 records, and unversioned legacy records (upgraded to v2).
-export const session = z.union([v2Session, v1ToV2]);
+export const session = {
+  safeParse(
+    input: unknown,
+  ): { success: true; data: Session } | { success: false } {
+    if (!isRecord(input)) return { success: false };
+    const data =
+      input.version === VERSION ? parseV2(input) : parseV1AndUpgrade(input);
+    return data ? { success: true, data } : { success: false };
+  },
+};
 
 export function validated(
   input: unknown,

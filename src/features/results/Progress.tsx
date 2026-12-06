@@ -1,13 +1,11 @@
 import type { Session } from "../../lib/storage/schema";
 import { For, Show } from "solid-js";
-import { Cloud } from "../settings/Cloud";
 import { history, backup } from "../../stores/history";
 import { Chart } from "./Chart";
 export function Progress(props: { review: (r: Session) => void }) {
   return (
     <>
       <h2>Your progress</h2>
-      <Cloud />
       <Show
         when={history().length}
         fallback={<p>Finish a session to see your history here.</p>}

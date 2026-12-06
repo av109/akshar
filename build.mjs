@@ -4,7 +4,7 @@ import { zipSync } from "fflate";
 const read = (p) => fs.readFileSync(p, "utf8"),
   write = (p, s) => fs.writeFileSync("dist/" + p, s);
 const result = await build();
-for (const f of ["NOTICE.txt", "LICENSE.txt", "README.md", "firestore.rules"])
+for (const f of ["NOTICE.txt", "LICENSE.txt", "README.md"])
   write(f, read(f));
 // CSS loads .woff2 files from public/; @fontsource/* packages are kept in
 // dependencies so build.mjs can bundle their license texts into third-party.txt.
@@ -37,7 +37,6 @@ write(
 const files = [
   "index.html",
   "vite.config.ts",
-  "firestore.rules",
   "package.json",
   "package-lock.json",
   "tsconfig.json",
