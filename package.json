@@ -1,7 +1,7 @@
 {
   "name": "akshar-hindi",
   "version": "1.0.0",
-  "description": "",
+  "description": "Hindi typing practice and speed test in the browser. Remington GAIL and InScript layouts, CPCT-style mocks, daily lessons, WPM and accuracy tracking. Built with SolidJS.",
   "scripts": {
     "format": "prettier --write src tests",
     "lint": "prettier --check src tests && stylelint \"src/**/*.{scss,css}\" && eslint src --max-warnings 0 && oxlint src --deny-warnings && tsc --noEmit",
